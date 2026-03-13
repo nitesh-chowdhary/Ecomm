@@ -1,9 +1,8 @@
 import React from 'react';
 import { ListRenderItem, StyleSheet, View } from 'react-native';
 
-import { Screen, FlatList, Text } from '@core';
+import { Screen, FlatList } from '@core';
 import { SearchBar, Header } from '@ui';
-import { useTheme } from '@providers';
 import type { Product } from '@types';
 
 import { useProduct } from './useProduct';

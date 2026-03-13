@@ -1,5 +1,5 @@
 import React, { type FC } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { FlatList, StyleSheet } from 'react-native';
 import { Chip } from '@core';
 
 interface CategoryChipsProps {
@@ -12,28 +12,22 @@ export const CategoryChips: FC<CategoryChipsProps> = ({
   categories,
   selected,
   onSelect,
-}) => {
-  return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.container}>
+}) => (
+  <FlatList
+    horizontal
+    data={['', ...categories]}
+    keyExtractor={item => item || 'all'}
+    showsHorizontalScrollIndicator={false}
+    contentContainerStyle={styles.container}
+    renderItem={({ item }) => (
       <Chip
-        label="All"
-        selected={selected === ''}
-        onPress={() => onSelect('')}
+        label={item || 'All'}
+        selected={selected === item}
+        onPress={() => onSelect(item)}
       />
-      {categories.map(cat => (
-        <Chip
-          key={cat}
-          label={cat}
-          selected={selected === cat}
-          onPress={() => onSelect(cat)}
-        />
-      ))}
-    </ScrollView>
-  );
-};
+    )}
+  />
+);
 
 const styles = StyleSheet.create({
   container: {

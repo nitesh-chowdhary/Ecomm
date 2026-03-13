@@ -13,19 +13,19 @@ const CartScreen = () => {
   const { theme } = useTheme();
   const {
     cartItems,
-    totalItems,
     favCount,
     priceBreakdown,
     onIncrement,
     onDecrement,
     onRemove,
     onMoveToFavourites,
-    onClearCart,
+    onProductPress,
   } = useCart();
 
   const renderItem: ListRenderItem<CartItem> = ({ item }) => (
     <CartItemCard
       item={item}
+      onPress={onProductPress}
       onIncrement={onIncrement}
       onDecrement={onDecrement}
       onRemove={onRemove}
@@ -42,17 +42,8 @@ const CartScreen = () => {
         right={
           <View style={styles.headerRight}>
             <Text variant="regular12" color={theme.text.secondary}>
-              {totalItems} items · {favCount} favourites
+              {`Favourites (${favCount})`}
             </Text>
-            {!isEmpty && (
-              <Text
-                variant="medium12"
-                color={theme.error.main}
-                onPress={onClearCart}
-              >
-                Clear
-              </Text>
-            )}
           </View>
         }
       />
@@ -88,22 +79,20 @@ const CartScreen = () => {
               },
             ]}
           >
-            <View style={styles.priceRow}>
-              <Text variant="regular14" color={theme.text.secondary}>
-                Subtotal
-              </Text>
-              <Text variant="regular14">
-                ${priceBreakdown.subtotal.toFixed(2)}
-              </Text>
-            </View>
-            <View style={styles.priceRow}>
-              <Text variant="regular14" color={theme.toast.success}>
-                Discount
-              </Text>
-              <Text variant="regular14" color={theme.toast.success}>
-                -${priceBreakdown.totalDiscount.toFixed(2)}
-              </Text>
-            </View>
+            {[
+              { label: 'No. of products', value: `${cartItems.length}`, color: theme.text.secondary },
+              { label: 'Subtotal', value: `$${priceBreakdown.subtotal.toFixed(2)}`, color: theme.text.secondary },
+              { label: 'Discount', value: `-$${priceBreakdown.totalDiscount.toFixed(2)}`, color: theme.toast.success },
+            ].map(row => (
+              <View key={row.label} style={styles.priceRow}>
+                <Text variant="regular14" color={row.color}>
+                  {row.label}
+                </Text>
+                <Text variant="regular14" color={row.color}>
+                  {row.value}
+                </Text>
+              </View>
+            ))}
             <View
               style={[styles.totalDivider, { backgroundColor: theme.divider }]}
             />

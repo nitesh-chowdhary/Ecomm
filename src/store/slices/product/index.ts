@@ -6,7 +6,7 @@ export const productSlice = createSlice({
   name: 'product',
   initialState,
   reducers: {
-    fetchProductListRequest: (state, action: PayloadAction<{ sortBy?: string; order?: 'asc' | 'desc'; skip?: number }>) => {
+    fetchProductListRequest: (state, action: PayloadAction<{ sortBy?: string; order?: 'asc' | 'desc'; skip?: number; search?: string; category?: string }>) => {
       state.list.isLoading = true;
       state.list.error = '';
       if (!action.payload.skip) {
@@ -60,22 +60,6 @@ export const productSlice = createSlice({
       state.categories.isLoading = false;
       state.categories.error = action.payload;
     },
-    fetchProductsByCategoryRequest: (state, _action: PayloadAction<string>) => {
-      state.list.isLoading = true;
-      state.list.error = '';
-      state.list.products = [];
-      state.list.skip = 0;
-      state.list.total = 0;
-    },
-
-    searchProductsRequest: (state, _action: PayloadAction<string>) => {
-      state.list.isLoading = true;
-      state.list.error = '';
-      state.list.products = [];
-      state.list.skip = 0;
-      state.list.total = 0;
-    },
-
     clearProductDetails: state => {
       state.details = initialState.details;
     },
@@ -92,8 +76,6 @@ export const {
   fetchCategoriesRequest,
   fetchCategoriesSuccess,
   fetchCategoriesFailure,
-  fetchProductsByCategoryRequest,
-  searchProductsRequest,
   clearProductDetails,
 } = productSlice.actions;
 

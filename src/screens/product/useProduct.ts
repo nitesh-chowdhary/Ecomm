@@ -6,8 +6,6 @@ import { useAppDispatch, useAppSelector } from '@store';
 import {
   fetchProductListRequest,
   fetchCategoriesRequest,
-  fetchProductsByCategoryRequest,
-  searchProductsRequest,
 } from '../../store/slices/product';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -30,46 +28,60 @@ export const useProduct = () => {
   const navigation = useNavigation<Nav>();
   const dispatch = useAppDispatch();
 
-  const { products, isLoading, total, skip } = useAppSelector(s => s.product.list);
+  const { products, isLoading, total, skip } = useAppSelector(
+    s => s.product.list,
+  );
 
   const { categories } = useAppSelector(s => s.product.categories);
   const [searchText, setSearchText] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('default');
 
+  const fetchProducts = (overrides?: {
+    search?: string;
+    category?: string;
+    sortBy?: SortOption;
+    skip?: number;
+  }) => {
+    const currentSearch = overrides?.search ?? searchText;
+    const currentCategory = overrides?.category ?? selectedCategory;
+    const currentSort = overrides?.sortBy ?? sortBy;
+    const currentSkip = overrides?.skip;
+
+    dispatch(
+      fetchProductListRequest({
+        ...getSortParams(currentSort),
+        skip: currentSkip,
+        search: currentSearch?.trim() || undefined,
+        category: currentCategory || undefined,
+      }),
+    );
+  };
+
   useEffect(() => {
-    dispatch(fetchProductListRequest(getSortParams(sortBy)));
+    fetchProducts();
     dispatch(fetchCategoriesRequest());
   }, []);
 
   const hasMore = products?.length < total;
 
   const onEndReached = () => {
-    if (hasMore && !isLoading) dispatch(fetchProductListRequest({ ...getSortParams(sortBy), skip }));
+    if (hasMore && !isLoading) fetchProducts({ skip });
   };
 
   const onCategorySelect = (category: string) => {
     setSelectedCategory(category);
-    category === ''
-      ? dispatch(fetchProductListRequest(getSortParams(sortBy)))
-      : dispatch(fetchProductsByCategoryRequest(category));
+    fetchProducts({ category });
   };
 
   const onSearch = (text: string) => {
     setSearchText(text);
-    setSortBy('default');
-    if (text?.trim()) {
-      dispatch(searchProductsRequest(text.trim()));
-    } else if (selectedCategory) {
-      dispatch(fetchProductsByCategoryRequest(selectedCategory));
-    } else {
-      dispatch(fetchProductListRequest(getSortParams(sortBy)));
-    }
+    fetchProducts({ search: text, sortBy });
   };
 
   const onSortChange = (sort: SortOption) => {
     setSortBy(sort);
-    dispatch(fetchProductListRequest(getSortParams(sort)));
+    fetchProducts({ sortBy: sort });
   };
 
   const onProductPress = (id: number) =>

@@ -7,6 +7,7 @@ import type { CartItem as CartItemType } from '@types';
 
 interface CartItemProps {
   item: CartItemType;
+  onPress: (id: number) => void;
   onIncrement: (id: number) => void;
   onDecrement: (id: number) => void;
   onRemove: (id: number) => void;
@@ -15,6 +16,7 @@ interface CartItemProps {
 
 export const CartItemCard: FC<CartItemProps> = ({
   item,
+  onPress,
   onIncrement,
   onDecrement,
   onRemove,
@@ -27,7 +29,9 @@ export const CartItemCard: FC<CartItemProps> = ({
   const itemTotal = discountedPrice * quantity;
 
   return (
-    <View
+    <TouchableOpacity
+      activeOpacity={0.7}
+      onPress={() => onPress(product.id)}
       style={[
         styles.card,
         { backgroundColor: theme.content.primary, borderColor: theme.border },
@@ -93,7 +97,7 @@ export const CartItemCard: FC<CartItemProps> = ({
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

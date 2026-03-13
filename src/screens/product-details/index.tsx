@@ -15,7 +15,11 @@ const ProductDetails = () => {
   const {
     product,
     isLoading,
-    error,
+    showStatus,
+    statusMessage,
+    discountedPrice,
+    descriptionText,
+    showReadMore,
     isReadMore,
     isFavourite,
     isInCart,
@@ -25,162 +29,160 @@ const ProductDetails = () => {
     handleToggleFavourite,
   } = useProductDetails();
 
-  if (isLoading) {
-    return (
-      <Screen>
-        <View style={[layout.flex1, layout.center]}>
-          <Spinner />
-        </View>
-      </Screen>
-    );
-  }
-
-  if (error || !product) {
-    return (
-      <Screen>
-        <View style={[layout.flex1, layout.center]}>
-          <Text variant="regular16" color={theme.error.main}>
-            {error || 'Product not found'}
-          </Text>
-        </View>
-      </Screen>
-    );
-  }
-
-  const discountedPrice = product.price * (1 - product.discountPercentage / 100);
-  const descriptionText = isReadMore
-    ? product.description
-    : product.description.slice(0, 120);
-  const showReadMore = product.description.length > 120;
-
   return (
     <Screen scrollEnable>
-      <Button variant="ghost" onPress={goBack} style={styles.backBtn}>
-        <Text variant="medium16" color={theme.primary}>
-          {'← Back'}
-        </Text>
-      </Button>
-
-      <ImageCarousel images={product.images} />
-
-      <View style={styles.content}>
-        <Text variant="bold20">{product.title}</Text>
-        <Text variant="regular13" color={theme.text.secondary}>
-          {product.brand ? `${product.brand} · ` : ''}
-          {product.category}
-        </Text>
-
-        <View style={styles.priceRow}>
-          <Text variant="bold24" color={theme.primary}>
-            ${discountedPrice.toFixed(2)}
-          </Text>
-          <Text
-            variant="regular16"
-            color={theme.text.disabled}
-            style={styles.strikethrough}
-          >
-            ${product.price.toFixed(2)}
-          </Text>
-          <View
-            style={[
-              styles.discountBadge,
-              { backgroundColor: theme.error.container },
-            ]}
-          >
-            <Text variant="medium12" color={theme.error.main}>
-              -{product.discountPercentage.toFixed(0)}%
+      {showStatus || !product ? (
+        <View style={[layout.flex1, layout.center]}>
+          {isLoading ? (
+            <Spinner />
+          ) : (
+            <Text variant="regular16" color={theme.error.main}>
+              {statusMessage}
             </Text>
-          </View>
+          )}
         </View>
+      ) : (
+        <>
+          <Button variant="ghost" onPress={goBack} style={styles.backBtn}>
+            <Text variant="medium16" color={theme.primary}>
+              {'← Back'}
+            </Text>
+          </Button>
 
-        <View style={styles.metaRow}>
-          <Text variant="medium14" color="#f59e0b">
-            {'✰'} {product.rating.toFixed(1)}
-          </Text>
-          <Text
-            variant="medium13"
-            color={product.stock > 0 ? theme.toast.success : theme.error.main}
-          >
-            {product.availabilityStatus} ({product.stock} left)
-          </Text>
-        </View>
+          <ImageCarousel images={product.images} />
 
-        <View style={styles.actionRow}>
-          <View style={styles.actionBtn}>
-            <Button
-              onPress={handleAddToCart}
-              disabled={product.stock <= 0 || isInCart}
-            >
-              {isInCart ? 'In Cart' : 'Add to Cart'}
-            </Button>
-          </View>
-          <View style={styles.favBtn}>
-            <Button variant="outlined" onPress={handleToggleFavourite}>
-              {isFavourite ? 'Saved' : 'Favourite'}
-            </Button>
-          </View>
-        </View>
+          <View style={styles.content}>
+            <Text variant="bold20">{product.title}</Text>
+            <Text variant="regular13" color={theme.text.secondary}>
+              {product.brand ? `${product.brand} · ` : ''}
+              {product.category}
+            </Text>
 
-        {product.stock > 0 && (
-          <Text variant="regular11" color={theme.text.tertiary}>
-            Min. order: {product?.minimumOrderQuantity} items
-          </Text>
-        )}
+            <View style={styles.priceRow}>
+              <Text variant="bold24" color={theme.primary}>
+                ${discountedPrice.toFixed(2)}
+              </Text>
+              <Text
+                variant="regular16"
+                color={theme.text.disabled}
+                style={styles.strikethrough}
+              >
+                ${product.price.toFixed(2)}
+              </Text>
+              <View
+                style={[
+                  styles.discountBadge,
+                  { backgroundColor: theme.error.container },
+                ]}
+              >
+                <Text variant="medium12" color={theme.error.main}>
+                  -{product.discountPercentage.toFixed(0)}%
+                </Text>
+              </View>
+            </View>
 
-        <View style={[styles.divider, { backgroundColor: theme.divider }]} />
+            <View style={styles.metaRow}>
+              <Text variant="medium14" color="#f59e0b">
+                {'✰'} {product.rating.toFixed(1)}
+              </Text>
+              <Text
+                variant="medium13"
+                color={
+                  product.stock > 0 ? theme.toast.success : theme.error.main
+                }
+              >
+                {product.availabilityStatus} ({product.stock} left)
+              </Text>
+            </View>
 
-        <Text variant="semiBold16">Description</Text>
-        <Text variant="regular14" color={theme.text.secondary}>
-          {descriptionText}
-          {showReadMore && !isReadMore ? '...' : ''}
-        </Text>
-        {showReadMore && (
-          <Text
-            variant="medium13"
-            color={theme.primary}
-            onPress={toggleReadMore}
-          >
-            {isReadMore ? 'Show less' : 'Read more'}
-          </Text>
-        )}
+            <View style={styles.actionRow}>
+              <View style={styles.actionBtn}>
+                <Button
+                  onPress={handleAddToCart}
+                  disabled={product.stock <= 0 || isInCart}
+                >
+                  {isInCart ? 'In Cart' : 'Add to Cart'}
+                </Button>
+              </View>
+              <View style={styles.favBtn}>
+                <Button variant="outlined" onPress={handleToggleFavourite}>
+                  {isFavourite ? 'Saved' : 'Favourite'}
+                </Button>
+              </View>
+            </View>
 
-        <View style={[styles.divider, { backgroundColor: theme.divider }]} />
+            {product.stock > 0 && (
+              <Text variant="regular11" color={theme.text.tertiary}>
+                Min. order: {product?.minimumOrderQuantity} items
+              </Text>
+            )}
 
-        <Text variant="semiBold16">Product Details</Text>
-        <View style={styles.detailsGrid}>
-          <DetailItem
-            label="Warranty"
-            value={product.warrantyInformation}
-            theme={theme}
-          />
-          <DetailItem label="Return" value={product.returnPolicy} theme={theme} />
-          <DetailItem
-            label="Shipping"
-            value={product.shippingInformation}
-            theme={theme}
-          />
-          <DetailItem label="SKU" value={product.sku} theme={theme} />
-          <DetailItem
-            label="Weight"
-            value={`${product?.weight} kg`}
-            theme={theme}
-          />
-        </View>
-
-        {product.reviews.length > 0 && (
-          <>
             <View
               style={[styles.divider, { backgroundColor: theme.divider }]}
             />
-            <Text variant="semiBold16">Reviews ({product.reviews.length})</Text>
-            <View style={styles.reviewsList}>
-              {product.reviews.map((review, index) => (
-                <ReviewCard key={index} review={review} />
-              ))}
+
+            <Text variant="semiBold16">Description</Text>
+            <Text variant="regular14" color={theme.text.secondary}>
+              {descriptionText}
+              {showReadMore && !isReadMore ? '...' : ''}
+            </Text>
+            {showReadMore && (
+              <Text
+                variant="medium13"
+                color={theme.primary}
+                onPress={toggleReadMore}
+              >
+                {isReadMore ? 'Show less' : 'Read more'}
+              </Text>
+            )}
+
+            <View
+              style={[styles.divider, { backgroundColor: theme.divider }]}
+            />
+
+            <Text variant="semiBold16">Product Details</Text>
+            <View style={styles.detailsGrid}>
+              <DetailItem
+                label="Warranty"
+                value={product.warrantyInformation}
+                theme={theme}
+              />
+              <DetailItem
+                label="Return"
+                value={product.returnPolicy}
+                theme={theme}
+              />
+              <DetailItem
+                label="Shipping"
+                value={product.shippingInformation}
+                theme={theme}
+              />
+              <DetailItem label="SKU" value={product.sku} theme={theme} />
+              <DetailItem
+                label="Weight"
+                value={`${product?.weight} kg`}
+                theme={theme}
+              />
             </View>
-          </>
-        )}
-      </View>
+
+            {product.reviews.length > 0 && (
+              <>
+                <View
+                  style={[styles.divider, { backgroundColor: theme.divider }]}
+                />
+                <Text variant="semiBold16">
+                  Reviews ({product.reviews.length})
+                </Text>
+                <View style={styles.reviewsList}>
+                  {product.reviews.map((review, index) => (
+                    <ReviewCard key={index} review={review} />
+                  ))}
+                </View>
+              </>
+            )}
+          </View>
+        </>
+      )}
     </Screen>
   );
 };

@@ -8,8 +8,7 @@ export const cartSlice = createSlice({
   reducers: {
     addToCart: (state, action: PayloadAction<Product>) => {
       const product = action.payload;
-      const exists = state.items.some(i => i.product.id === product.id);
-      if (!exists && product.stock > 0) {
+      if (product.stock > 0) {
         state.items.push({ product, quantity: product.minimumOrderQuantity });
       }
     },
@@ -37,8 +36,6 @@ export const cartSlice = createSlice({
         }
       }
     },
-
-    clearCart: () => initialState,
   },
 });
 
@@ -47,7 +44,6 @@ export const {
   removeFromCart,
   incrementQuantity,
   decrementQuantity,
-  clearCart,
 } = cartSlice.actions;
 
 export default cartSlice.reducer;

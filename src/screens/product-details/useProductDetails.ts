@@ -39,12 +39,25 @@ export const useProductDetails = () => {
 
   const goBack = () => navigation.goBack();
 
+  const discountedPrice = product
+    ? product.price * (1 - product.discountPercentage / 100)
+    : 0;
+  const descriptionText = product
+    ? isReadMore
+      ? product.description
+      : product.description.slice(0, 120)
+    : '';
+  const showReadMore = (product?.description.length ?? 0) > 120;
+
   const toggleReadMore = () => setIsReadMore(prev => !prev);
 
   const handleAddToCart = () => {
     if (!product || isInCart) return;
     dispatch(addToCart(product));
   };
+
+  const showStatus = isLoading || !!error;
+  const statusMessage = isLoading ? null : error || 'Product not found';
 
   const handleToggleFavourite = () => {
     if (!product) return;
@@ -57,9 +70,14 @@ export const useProductDetails = () => {
     product,
     isLoading,
     error,
+    statusMessage,
+    discountedPrice,
+    descriptionText,
+    showReadMore,
     isReadMore,
     isFavourite,
     isInCart,
+    showStatus,
     goBack,
     toggleReadMore,
     handleAddToCart,

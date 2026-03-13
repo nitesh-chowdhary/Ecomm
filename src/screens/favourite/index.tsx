@@ -23,6 +23,7 @@ const FavouriteScreen = () => {
     sortBy,
     onSearch,
     onSortChange,
+    onProductPress,
     onRemove,
     onAddToCart,
     isInCart,
@@ -32,6 +33,7 @@ const FavouriteScreen = () => {
   const renderItem: ListRenderItem<Product> = ({ item }) => (
     <FavouriteCard
       item={item}
+      onPress={onProductPress}
       onRemove={onRemove}
       onAddToCart={onAddToCart}
       isInCart={isInCart(item.id)}

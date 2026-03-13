@@ -31,7 +31,7 @@ export const ProductCard: FC<ProductCardProps> = ({ item, onPress }) => {
         <Text variant="medium14" numberOfLines={1}>
           {item.title}
         </Text>
-        {item.brand ? (
+        {item.brand && (
           <Text
             variant="regular12"
             color={theme.text.secondary}
@@ -39,7 +39,7 @@ export const ProductCard: FC<ProductCardProps> = ({ item, onPress }) => {
           >
             {item.brand}
           </Text>
-        ) : null}
+        )}
         <View style={styles.priceRow}>
           <Text variant="semiBold16" color={theme.primary}>
             ${discountedPrice.toFixed(2)}

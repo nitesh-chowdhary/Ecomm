@@ -1,12 +1,6 @@
 import { call, put, takeLatest } from 'redux-saga/effects';
 import { PayloadAction, ActionCreatorWithPayload } from '@reduxjs/toolkit';
-import {
-  getProductList,
-  getProductDetails,
-  searchProducts,
-  getProductCategories,
-  getProductsByCategory,
-} from '@services';
+import { getProductList, getProductDetails, getProductCategories } from '@services';
 import type { ApiResult } from '@types';
 import {
   fetchProductListRequest,
@@ -18,8 +12,6 @@ import {
   fetchCategoriesRequest,
   fetchCategoriesSuccess,
   fetchCategoriesFailure,
-  fetchProductsByCategoryRequest,
-  searchProductsRequest,
 } from '../slices/product';
 
 function* safeSaga<T>(
@@ -46,11 +38,13 @@ function* productListSaga(
     sortBy?: string;
     order?: 'asc' | 'desc';
     skip?: number;
+    search?: string;
+    category?: string;
   }>,
 ) {
-  const { sortBy, order, skip = 0 } = action.payload;
+  const { skip = 0, ...rest } = action.payload;
   yield* safeSaga(
-    call(getProductList, 10, skip, sortBy, order),
+    call(getProductList, { skip, ...rest }),
     fetchProductListSuccess,
     fetchProductListFailure,
     'Failed to fetch products',
@@ -75,28 +69,8 @@ function* categoriesSaga() {
   );
 }
 
-function* productsByCategorySaga(action: PayloadAction<string>) {
-  yield* safeSaga(
-    call(getProductsByCategory, action.payload),
-    fetchProductListSuccess,
-    fetchProductListFailure,
-    'Failed to fetch products',
-  );
-}
-
-function* searchProductsSaga(action: PayloadAction<string>) {
-  yield* safeSaga(
-    call(searchProducts, action.payload),
-    fetchProductListSuccess,
-    fetchProductListFailure,
-    'Failed to search products',
-  );
-}
-
 export function* productSaga() {
   yield takeLatest(fetchProductListRequest.type, productListSaga);
   yield takeLatest(fetchProductDetailsRequest.type, productDetailsSaga);
   yield takeLatest(fetchCategoriesRequest.type, categoriesSaga);
-  yield takeLatest(fetchProductsByCategoryRequest.type, productsByCategorySaga);
-  yield takeLatest(searchProductsRequest.type, searchProductsSaga);
 }

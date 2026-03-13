@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Alert } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '@navigation';
 import { useAppDispatch, useAppSelector } from '@store';
 import { removeFromFavourites } from '../../store/slices/favourite';
 import { addToCart } from '../../store/slices/cart';
@@ -8,6 +10,7 @@ import type { Product } from '@types';
 type SortOption = 'default' | 'price-asc' | 'price-desc' | 'rating';
 
 export const useFavourite = () => {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
   const favourites = useAppSelector(s => s.favourite.items);
   const cartItems = useAppSelector(s => s.cart.items);
@@ -48,18 +51,13 @@ export const useFavourite = () => {
     }
   };
 
+  const onProductPress = (id: number) => navigation.navigate('ProductDetails', { id });
+
   const onRemove = (id: number) => dispatch(removeFromFavourites(id));
 
   const isInCart = (id: number) => cartItems.some(i => i.product.id === id);
 
-  const onAddToCart = (product: Product) => {
-    if (isInCart(product.id)) return;
-    if (product.stock <= 0) {
-      Alert.alert('Out of Stock', 'This product is currently unavailable.');
-      return;
-    }
-    dispatch(addToCart(product));
-  };
+  const onAddToCart = (product: Product) => dispatch(addToCart(product));
 
   const onSearch = (text: string) => {
     setSearchText(text);
@@ -76,6 +74,7 @@ export const useFavourite = () => {
     sortBy,
     onSearch,
     onSortChange,
+    onProductPress,
     onRemove,
     onAddToCart,
     isInCart,

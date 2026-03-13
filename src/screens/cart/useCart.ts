@@ -1,21 +1,23 @@
 import { useMemo } from 'react';
 import { Alert } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '@navigation';
 import { useAppDispatch, useAppSelector } from '@store';
 import {
   incrementQuantity,
   decrementQuantity,
   removeFromCart,
-  clearCart,
 } from '../../store/slices/cart';
 import { addToFavourites } from '../../store/slices/favourite';
 import type { CartItem } from '@types';
 
 export const useCart = () => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
   const cartItems = useAppSelector(s => s.cart.items);
   const favCount = useAppSelector(s => s.favourite.items.length);
-
-  const totalItems = cartItems.reduce((sum, i) => sum + i.quantity, 0);
 
   const priceBreakdown = useMemo(() => {
     let subtotal = 0;
@@ -47,20 +49,22 @@ export const useCart = () => {
 
   const onRemove = (id: number) => dispatch(removeFromCart(id));
 
-  const onMoveToFavourites = (item: CartItem) =>
+  const onMoveToFavourites = (item: CartItem) => {
     dispatch(addToFavourites(item.product));
+    onRemove(item?.product?.id);
+  };
 
-  const onClearCart = () => dispatch(clearCart());
+  const onProductPress = (id: number) =>
+    navigation.navigate('ProductDetails', { id });
 
   return {
     cartItems,
-    totalItems,
     favCount,
     priceBreakdown,
     onIncrement,
     onDecrement,
     onRemove,
     onMoveToFavourites,
-    onClearCart,
+    onProductPress,
   };
 };

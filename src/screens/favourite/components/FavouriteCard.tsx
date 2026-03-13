@@ -6,6 +6,7 @@ import type { Product } from '@types';
 
 interface FavouriteCardProps {
   item: Product;
+  onPress: (id: number) => void;
   onRemove: (id: number) => void;
   onAddToCart: (product: Product) => void;
   isInCart: boolean;
@@ -13,6 +14,7 @@ interface FavouriteCardProps {
 
 export const FavouriteCard: FC<FavouriteCardProps> = ({
   item,
+  onPress,
   onRemove,
   onAddToCart,
   isInCart,
@@ -21,7 +23,9 @@ export const FavouriteCard: FC<FavouriteCardProps> = ({
   const discountedPrice = item.price * (1 - item.discountPercentage / 100);
 
   return (
-    <View
+    <TouchableOpacity
+      activeOpacity={0.7}
+      onPress={() => onPress(item.id)}
       style={[
         styles.card,
         { backgroundColor: theme.content.primary, borderColor: theme.border },
@@ -78,7 +82,7 @@ export const FavouriteCard: FC<FavouriteCardProps> = ({
           </Text>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 
