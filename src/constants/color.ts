@@ -86,17 +86,14 @@ export const COLOR = {
   error10: 'rgba(65,14,11,1)',
   error0: 'rgba(0,0,0,1)',
 
-  // Success colors (green)
   success40: 'rgba(76,175,80,1)',
   success50: 'rgba(102,187,106,1)',
   success60: 'rgba(129,199,132,1)',
 
-  // Info colors (blue)
   info40: 'rgba(33,150,243,1)',
   info50: 'rgba(66,165,245,1)',
   info60: 'rgba(100,181,246,1)',
 
-  // Warning colors (orange)
   warning40: 'rgba(255,152,0,1)',
   warning50: 'rgba(255,167,38,1)',
   warning60: 'rgba(255,183,77,1)',

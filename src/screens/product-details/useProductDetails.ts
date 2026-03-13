@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '@navigation';
@@ -22,15 +21,11 @@ export const useProductDetails = () => {
   const dispatch = useAppDispatch();
   const { id } = route.params;
 
-  const {
-    data: product,
-    isLoading,
-    error,
-  } = useAppSelector(s => s.product.details);
+  const { product, isLoading, error } = useAppSelector(s => s.product.details);
   const cartItems = useAppSelector(s => s.cart.items);
   const favouriteItems = useAppSelector(s => s.favourite.items);
 
-  const [descExpanded, setDescExpanded] = useState(false);
+  const [isReadMore, setIsReadMore] = useState(false);
 
   const isFavourite = favouriteItems.some(i => i.id === id);
   const isInCart = cartItems.some(i => i.product.id === id);
@@ -42,44 +37,31 @@ export const useProductDetails = () => {
     };
   }, [id]);
 
-  const goBack = () => {
-    navigation.goBack();
-  };
+  const goBack = () => navigation.goBack();
 
-  const toggleDescription = () => {
-    setDescExpanded(prev => !prev);
-  };
+  const toggleReadMore = () => setIsReadMore(prev => !prev);
 
   const handleAddToCart = () => {
     if (!product || isInCart) return;
-
-    if (product.stock <= 0) {
-      Alert.alert('Out of Stock', 'This product is currently unavailable.');
-      return;
-    }
-
     dispatch(addToCart(product));
-    Alert.alert('Added to Cart', `${product.title} added to your cart.`);
   };
 
   const handleToggleFavourite = () => {
     if (!product) return;
-    if (isFavourite) {
-      dispatch(removeFromFavourites(product.id));
-    } else {
-      dispatch(addToFavourites(product));
-    }
+    isFavourite
+      ? dispatch(removeFromFavourites(product.id))
+      : dispatch(addToFavourites(product));
   };
 
   return {
     product,
     isLoading,
     error,
-    descExpanded,
+    isReadMore,
     isFavourite,
     isInCart,
     goBack,
-    toggleDescription,
+    toggleReadMore,
     handleAddToCart,
     handleToggleFavourite,
   };

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@navigation';
@@ -8,8 +8,6 @@ import {
   fetchCategoriesRequest,
   setSelectedCategory,
   fetchProductsByCategoryRequest,
-  setSearchQuery,
-  setSortBy,
   searchProductsRequest,
   loadMoreProductsRequest,
 } from '../../store/slices/product';
@@ -21,64 +19,57 @@ export const useProduct = () => {
   const navigation = useNavigation<Nav>();
   const dispatch = useAppDispatch();
 
-  const {
-    data: allProducts,
-    isLoading,
-    total,
-  } = useAppSelector(s => s.product.list);
+  const { products, isLoading, total } = useAppSelector(s => s.product.list);
 
-  const { data: categories, selected: selectedCategory } = useAppSelector(
+  const { items: categories, selectedCategory } = useAppSelector(
     s => s.product.categories,
   );
-  const { query: searchQuery, sortBy } = useAppSelector(s => s.product.search);
+  const [searchText, setSearchText] = useState('');
+  const [sortBy, setSortBy] = useState<SortOption>('default');
 
   useEffect(() => {
-    dispatch(fetchProductListRequest());
+    dispatch(fetchProductListRequest({ sortBy }));
     dispatch(fetchCategoriesRequest());
   }, []);
 
-  const hasMore = allProducts.length < total;
+  const hasMore = products?.length < total;
 
   const onEndReached = () => {
-    if (hasMore && !isLoading) {
-      dispatch(loadMoreProductsRequest());
-    }
+    if (hasMore && !isLoading) dispatch(loadMoreProductsRequest({ sortBy }));
   };
 
   const onCategorySelect = (category: string) => {
     dispatch(setSelectedCategory(category));
-    if (category === '') {
-      dispatch(fetchProductListRequest());
-    } else {
-      dispatch(fetchProductsByCategoryRequest(category));
-    }
+    category === ''
+      ? dispatch(fetchProductListRequest({ sortBy }))
+      : dispatch(fetchProductsByCategoryRequest(category));
   };
 
   const onSearch = (text: string) => {
-    dispatch(setSearchQuery(text));
-    if (text.trim()) {
+    setSearchText(text);
+    if (text?.trim()) {
       dispatch(searchProductsRequest(text.trim()));
     } else if (selectedCategory) {
       dispatch(fetchProductsByCategoryRequest(selectedCategory));
     } else {
-      dispatch(fetchProductListRequest());
+      dispatch(fetchProductListRequest({ sortBy }));
     }
   };
 
   const onSortChange = (sort: SortOption) => {
-    dispatch(setSortBy(sort));
+    setSortBy(sort);
+    dispatch(fetchProductListRequest({ sortBy: sort }));
   };
 
-  const onProductPress = (id: number) => {
+  const onProductPress = (id: number) =>
     navigation.navigate('ProductDetails', { id });
-  };
 
   return {
-    products: allProducts,
+    products,
     isLoading,
     categories,
     selectedCategory,
-    searchQuery,
+    searchText,
     sortBy,
     onCategorySelect,
     onSearch,

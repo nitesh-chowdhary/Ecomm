@@ -22,7 +22,6 @@ import {
   fetchCategoriesFailure,
   fetchProductsByCategoryRequest,
   searchProductsRequest,
-  setSortBy,
 } from '../slices/product';
 
 type SortOption = 'default' | 'price-asc' | 'price-desc' | 'rating';
@@ -40,10 +39,9 @@ const getSortParams = (sortBy: SortOption) => {
   }
 };
 
-function* productListSaga() {
+function* productListSaga(action: PayloadAction<{ sortBy: SortOption }>) {
   try {
-    const sort: SortOption = yield select((s: any) => s.product.search.sortBy);
-    const { sortBy: field, order } = getSortParams(sort);
+    const { sortBy: field, order } = getSortParams(action.payload.sortBy);
     const response: ApiResult<ProductListResponse> = yield call(
       getProductList,
       10,
@@ -63,11 +61,10 @@ function* productListSaga() {
   }
 }
 
-function* loadMoreProductsSaga() {
+function* loadMoreProductsSaga(action: PayloadAction<{ sortBy: SortOption }>) {
   try {
     const { skip }: { skip: number } = yield select((s: any) => s.product.list);
-    const sort: SortOption = yield select((s: any) => s.product.search.sortBy);
-    const { sortBy: field, order } = getSortParams(sort);
+    const { sortBy: field, order } = getSortParams(action.payload.sortBy);
     const response: ApiResult<ProductListResponse> = yield call(
       getProductList,
       10,
@@ -160,7 +157,6 @@ function* searchProductsSaga(action: PayloadAction<string>) {
 
 export function* productSaga() {
   yield takeLatest(fetchProductListRequest.type, productListSaga);
-  yield takeLatest(setSortBy.type, productListSaga);
   yield takeLatest(loadMoreProductsRequest.type, loadMoreProductsSaga);
   yield takeLatest(fetchProductDetailsRequest.type, productDetailsSaga);
   yield takeLatest(fetchCategoriesRequest.type, categoriesSaga);

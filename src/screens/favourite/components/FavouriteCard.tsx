@@ -58,7 +58,7 @@ export const FavouriteCard: FC<FavouriteCardProps> = ({
           </Text>
         </View>
         <Text variant="regular11" color={theme.text.tertiary}>
-          {'★'} {item.rating.toFixed(1)}
+          {'✰'} {item.rating.toFixed(1)}
         </Text>
         <View style={styles.actionRow}>
           <Text

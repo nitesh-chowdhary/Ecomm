@@ -16,11 +16,11 @@ const ProductDetails = () => {
     product,
     isLoading,
     error,
-    descExpanded,
+    isReadMore,
     isFavourite,
     isInCart,
     goBack,
-    toggleDescription,
+    toggleReadMore,
     handleAddToCart,
     handleToggleFavourite,
   } = useProductDetails();
@@ -47,16 +47,14 @@ const ProductDetails = () => {
     );
   }
 
-  const discountedPrice =
-    product.price * (1 - product.discountPercentage / 100);
-  const descriptionText = descExpanded
+  const discountedPrice = product.price * (1 - product.discountPercentage / 100);
+  const descriptionText = isReadMore
     ? product.description
     : product.description.slice(0, 120);
   const showReadMore = product.description.length > 120;
 
   return (
     <Screen scrollEnable>
-      {/* Back */}
       <Button variant="ghost" onPress={goBack} style={styles.backBtn}>
         <Text variant="medium16" color={theme.primary}>
           {'← Back'}
@@ -66,14 +64,12 @@ const ProductDetails = () => {
       <ImageCarousel images={product.images} />
 
       <View style={styles.content}>
-        {/* Title  */}
         <Text variant="bold20">{product.title}</Text>
         <Text variant="regular13" color={theme.text.secondary}>
           {product.brand ? `${product.brand} · ` : ''}
           {product.category}
         </Text>
 
-        {/* Price */}
         <View style={styles.priceRow}>
           <Text variant="bold24" color={theme.primary}>
             ${discountedPrice.toFixed(2)}
@@ -97,10 +93,9 @@ const ProductDetails = () => {
           </View>
         </View>
 
-        {/* Rating & Stock */}
         <View style={styles.metaRow}>
           <Text variant="medium14" color="#f59e0b">
-            {'★'} {product.rating.toFixed(1)}
+            {'✰'} {product.rating.toFixed(1)}
           </Text>
           <Text
             variant="medium13"
@@ -110,7 +105,6 @@ const ProductDetails = () => {
           </Text>
         </View>
 
-        {/* Action Buttons */}
         <View style={styles.actionRow}>
           <View style={styles.actionBtn}>
             <Button
@@ -122,7 +116,7 @@ const ProductDetails = () => {
           </View>
           <View style={styles.favBtn}>
             <Button variant="outlined" onPress={handleToggleFavourite}>
-              {isFavourite ? '♥ Saved' : '♡ Favourite'}
+              {isFavourite ? 'Saved' : 'Favourite'}
             </Button>
           </View>
         </View>
@@ -133,29 +127,25 @@ const ProductDetails = () => {
           </Text>
         )}
 
-        {/* Divider */}
         <View style={[styles.divider, { backgroundColor: theme.divider }]} />
 
-        {/* Description */}
         <Text variant="semiBold16">Description</Text>
         <Text variant="regular14" color={theme.text.secondary}>
           {descriptionText}
-          {showReadMore && !descExpanded ? '...' : ''}
+          {showReadMore && !isReadMore ? '...' : ''}
         </Text>
         {showReadMore && (
           <Text
             variant="medium13"
             color={theme.primary}
-            onPress={toggleDescription}
+            onPress={toggleReadMore}
           >
-            {descExpanded ? 'Show less' : 'Read more'}
+            {isReadMore ? 'Show less' : 'Read more'}
           </Text>
         )}
 
-        {/* Divider */}
         <View style={[styles.divider, { backgroundColor: theme.divider }]} />
 
-        {/* Details */}
         <Text variant="semiBold16">Product Details</Text>
         <View style={styles.detailsGrid}>
           <DetailItem
@@ -163,11 +153,7 @@ const ProductDetails = () => {
             value={product.warrantyInformation}
             theme={theme}
           />
-          <DetailItem
-            label="Return"
-            value={product.returnPolicy}
-            theme={theme}
-          />
+          <DetailItem label="Return" value={product.returnPolicy} theme={theme} />
           <DetailItem
             label="Shipping"
             value={product.shippingInformation}
@@ -181,7 +167,6 @@ const ProductDetails = () => {
           />
         </View>
 
-        {/* Reviews */}
         {product.reviews.length > 0 && (
           <>
             <View

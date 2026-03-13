@@ -55,7 +55,6 @@ export const CartItemCard: FC<CartItemProps> = ({
           </Text>
         </View>
 
-        {/* Quantity */}
         <View style={styles.quantityRow}>
           <TouchableOpacity
             onPress={() => onDecrement(product.id)}
@@ -81,11 +80,10 @@ export const CartItemCard: FC<CartItemProps> = ({
           </Text>
         </View>
 
-        {/* Actions */}
         <View style={styles.actionRow}>
           <TouchableOpacity onPress={() => onMoveToFavourites(item)}>
             <Text variant="medium12" color={theme.primary}>
-              ♡ Move to Favourites
+              Move to Favourites
             </Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => onRemove(product.id)}>

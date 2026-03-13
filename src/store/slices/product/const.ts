@@ -4,21 +4,17 @@ import type { ProductState } from './type';
 export const initialState: ProductState = {
   list: {
     ...defaultAsync,
-    data: [],
+    products: [],
     total: 0,
     skip: 0,
   },
   details: {
     ...defaultAsync,
-    data: null,
+    product: null,
   },
   categories: {
     ...defaultAsync,
-    data: [],
-    selected: '',
-  },
-  search: {
-    query: '',
-    sortBy: 'default',
+    items: [],
+    selectedCategory: '',
   },
 };

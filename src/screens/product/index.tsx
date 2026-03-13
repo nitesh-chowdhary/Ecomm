@@ -15,7 +15,7 @@ const ProductScreen = () => {
     isLoading,
     categories,
     selectedCategory,
-    searchQuery,
+    searchText,
     sortBy,
     onCategorySelect,
     onSearch,
@@ -33,7 +33,7 @@ const ProductScreen = () => {
       <Header title="Products" />
 
       <SearchBar
-        value={searchQuery}
+        value={searchText}
         onChangeText={onSearch}
         placeholder="Search products..."
       />

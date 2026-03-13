@@ -15,10 +15,7 @@ export const useCart = () => {
   const cartItems = useAppSelector(s => s.cart.items);
   const favCount = useAppSelector(s => s.favourite.items.length);
 
-  const totalItems = useMemo(
-    () => cartItems.reduce((sum, i) => sum + i.quantity, 0),
-    [cartItems],
-  );
+  const totalItems = cartItems.reduce((sum, i) => sum + i.quantity, 0);
 
   const priceBreakdown = useMemo(() => {
     let subtotal = 0;
@@ -39,35 +36,21 @@ export const useCart = () => {
 
   const onIncrement = (id: number) => {
     const item = cartItems.find(i => i.product.id === id);
-    if (item && item.quantity >= item.product.stock) {
+    if (item && item.quantity > item.product.stock) {
       Alert.alert('Stock Limit', `Only ${item.product.stock} items available.`);
       return;
     }
     dispatch(incrementQuantity(id));
   };
 
-  const onDecrement = (id: number) => {
-    dispatch(decrementQuantity(id));
-  };
+  const onDecrement = (id: number) => dispatch(decrementQuantity(id));
 
-  const onRemove = (id: number) => {
-    Alert.alert('Remove Item', 'Remove this item from cart?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Remove', style: 'destructive', onPress: () => dispatch(removeFromCart(id)) },
-    ]);
-  };
+  const onRemove = (id: number) => dispatch(removeFromCart(id));
 
-  const onMoveToFavourites = (item: CartItem) => {
+  const onMoveToFavourites = (item: CartItem) =>
     dispatch(addToFavourites(item.product));
-    dispatch(removeFromCart(item.product.id));
-  };
 
-  const onClearCart = () => {
-    Alert.alert('Clear Cart', 'Remove all items from cart?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Clear', style: 'destructive', onPress: () => dispatch(clearCart()) },
-    ]);
-  };
+  const onClearCart = () => dispatch(clearCart());
 
   return {
     cartItems,

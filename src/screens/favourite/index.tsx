@@ -5,7 +5,7 @@ import { SearchBar, Header } from '@ui';
 import { useTheme } from '@providers';
 import type { Product } from '@types';
 import { useFavourite } from './useFavourite';
-import { FavouriteCard } from './components';
+import { FavouriteCard } from './components/FavouriteCard';
 
 const SORT_OPTIONS = [
   { key: 'default' as const, label: 'Default' },
@@ -19,7 +19,7 @@ const FavouriteScreen = () => {
   const {
     items,
     totalCount,
-    searchQuery,
+    searchText,
     sortBy,
     onSearch,
     onSortChange,
@@ -51,12 +51,11 @@ const FavouriteScreen = () => {
       ) : (
         <>
           <SearchBar
-            value={searchQuery}
+            value={searchText}
             onChangeText={onSearch}
             placeholder="Search favourites..."
           />
 
-          {/* Sort */}
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -106,7 +105,7 @@ const styles = StyleSheet.create({
   },
   sortScroll: {
     flexGrow: 0,
-    marginBottom: 8,
+    paddingBottom: 10,
   },
   sortContainer: {
     paddingHorizontal: 16,

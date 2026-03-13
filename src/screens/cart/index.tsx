@@ -79,7 +79,6 @@ const CartScreen = () => {
             contentContainerStyle={styles.listContent}
           />
 
-          {/* Price */}
           <View
             style={[
               styles.priceCard,

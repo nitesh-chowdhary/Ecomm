@@ -11,7 +11,12 @@ interface ReviewCardProps {
 export const ReviewCard: FC<ReviewCardProps> = ({ review }) => {
   const { theme } = useTheme();
   return (
-    <View style={[styles.card, { borderColor: theme.border, backgroundColor: theme.content.primary }]}>
+    <View
+      style={[
+        styles.card,
+        { borderColor: theme.border, backgroundColor: theme.content.primary },
+      ]}
+    >
       <View style={styles.header}>
         <Text variant="medium14">{review.reviewerName}</Text>
         <Text variant="regular12" color={theme.text.tertiary}>
@@ -19,7 +24,7 @@ export const ReviewCard: FC<ReviewCardProps> = ({ review }) => {
         </Text>
       </View>
       <Text variant="regular12" color="#f59e0b">
-        ★ {review.rating}
+        ✰ {review.rating}
       </Text>
       <Text variant="regular13" color={theme.text.secondary}>
         {review.comment}
