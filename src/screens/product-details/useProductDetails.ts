@@ -42,11 +42,6 @@ export const useProductDetails = () => {
   const discountedPrice = product
     ? product.price * (1 - product.discountPercentage / 100)
     : 0;
-  const descriptionText = product
-    ? isReadMore
-      ? product.description
-      : product.description.slice(0, 120)
-    : '';
   const showReadMore = (product?.description.length ?? 0) > 120;
 
   const toggleReadMore = () => setIsReadMore(prev => !prev);
@@ -72,7 +67,6 @@ export const useProductDetails = () => {
     error,
     statusMessage,
     discountedPrice,
-    descriptionText,
     showReadMore,
     isReadMore,
     isFavourite,

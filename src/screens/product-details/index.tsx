@@ -18,7 +18,6 @@ const ProductDetails = () => {
     showStatus,
     statusMessage,
     discountedPrice,
-    descriptionText,
     showReadMore,
     isReadMore,
     isFavourite,
@@ -122,9 +121,12 @@ const ProductDetails = () => {
             />
 
             <Text variant="semiBold16">Description</Text>
-            <Text variant="regular14" color={theme.text.secondary}>
-              {descriptionText}
-              {showReadMore && !isReadMore ? '...' : ''}
+            <Text
+              variant="regular14"
+              color={theme.text.secondary}
+              numberOfLines={isReadMore ? undefined : 3}
+            >
+              {product.description}
             </Text>
             {showReadMore && (
               <Text
@@ -142,27 +144,20 @@ const ProductDetails = () => {
 
             <Text variant="semiBold16">Product Details</Text>
             <View style={styles.detailsGrid}>
-              <DetailItem
-                label="Warranty"
-                value={product.warrantyInformation}
-                theme={theme}
-              />
-              <DetailItem
-                label="Return"
-                value={product.returnPolicy}
-                theme={theme}
-              />
-              <DetailItem
-                label="Shipping"
-                value={product.shippingInformation}
-                theme={theme}
-              />
-              <DetailItem label="SKU" value={product.sku} theme={theme} />
-              <DetailItem
-                label="Weight"
-                value={`${product?.weight} kg`}
-                theme={theme}
-              />
+              {[
+                { label: 'Warranty', value: product.warrantyInformation },
+                { label: 'Return', value: product.returnPolicy },
+                { label: 'Shipping', value: product.shippingInformation },
+                { label: 'SKU', value: product.sku },
+                { label: 'Weight', value: `${product?.weight} kg` },
+              ].map(item => (
+                <DetailItem
+                  key={item.label}
+                  label={item.label}
+                  value={item.value}
+                  theme={theme}
+                />
+              ))}
             </View>
 
             {product.reviews.length > 0 && (

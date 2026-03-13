@@ -1,14 +1,16 @@
 import React from 'react';
 import { ListRenderItem, StyleSheet, View } from 'react-native';
 
-import { Screen, FlatList } from '@core';
+import { Screen, FlatList, Text } from '@core';
 import { SearchBar, Header } from '@ui';
+import { useTheme } from '@providers';
 import type { Product } from '@types';
 
 import { useProduct } from './useProduct';
 import { ProductCard, CategoryChips, SortChips } from './components';
 
 const ProductScreen = () => {
+  const { theme } = useTheme();
   const {
     products,
     isLoading,
@@ -38,13 +40,19 @@ const ProductScreen = () => {
       />
 
       <View style={styles.space}>
-        <CategoryChips
-          categories={categories}
-          selected={selectedCategory}
-          onSelect={onCategorySelect}
-        />
+        <View style={styles.row}>
+          <Text variant="medium12" color={theme.text.secondary}>Category</Text>
+          <CategoryChips
+            categories={categories}
+            selected={selectedCategory}
+            onSelect={onCategorySelect}
+          />
+        </View>
 
-        <SortChips selected={sortBy} onSelect={onSortChange} />
+        <View style={styles.row}>
+          <Text variant="medium12" color={theme.text.secondary}>Sort By</Text>
+          <SortChips selected={sortBy} onSelect={onSortChange} />
+        </View>
       </View>
 
       <FlatList
@@ -68,6 +76,7 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   space: { gap: 10, marginBottom: 20 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16 },
 });
 
 export default ProductScreen;
