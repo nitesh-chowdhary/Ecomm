@@ -11,7 +11,6 @@ export interface ProductState {
     product: Product | null;
   };
   categories: AsyncState & {
-    items: string[];
-    selectedCategory: string;
+    categories: string[];
   };
 }

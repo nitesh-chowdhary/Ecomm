@@ -14,7 +14,6 @@ export const initialState: ProductState = {
   },
   categories: {
     ...defaultAsync,
-    items: [],
-    selectedCategory: '',
+    categories: [],
   },
 };
